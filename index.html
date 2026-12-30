@@ -117,7 +117,7 @@ body.open #cover{display:none}
 </style>
 </head>
 <body>
-<section class="screen" id="cover">
+<link rel="preload" as="image" href="thumbs/01.jpg"><link rel="preload" as="image" href="thumbs/02.jpg"><link rel="preload" as="image" href="thumbs/03.jpg"><link rel="preload" as="image" href="thumbs/04.jpg"><link rel="preload" as="image" href="thumbs/05.jpg"><link rel="preload" as="image" href="thumbs/06.jpg"><link rel="preload" as="image" href="thumbs/07.jpg"><link rel="preload" as="image" href="thumbs/08.jpg"><link rel="preload" as="image" href="thumbs/09.jpg"><link rel="preload" as="image" href="thumbs/10.jpg"><link rel="preload" as="image" href="thumbs/11.jpg"><link rel="preload" as="image" href="thumbs/12.jpg"><link rel="preload" as="image" href="thumbs/13.jpg"><link rel="preload" as="image" href="thumbs/14.jpg"><link rel="preload" as="image" href="thumbs/15.jpg"><link rel="preload" as="image" href="thumbs/16.jpg"><link rel="preload" as="image" href="thumbs/17.jpg"><link rel="preload" as="image" href="thumbs/18.jpg"><link rel="preload" as="image" href="thumbs/19.jpg"><link rel="preload" as="image" href="thumbs/20.jpg"><link rel="preload" as="image" href="thumbs/21.jpg"><link rel="preload" as="image" href="thumbs/22.jpg"><link rel="preload" as="image" href="thumbs/23.jpg"><link rel="preload" as="image" href="thumbs/24.jpg"><link rel="preload" as="image" href="thumbs/25.jpg"><link rel="preload" as="image" href="thumbs/26.jpg"><link rel="preload" as="image" href="thumbs/27.jpg"><link rel="preload" as="image" href="thumbs/28.jpg"><section class="screen" id="cover">
   <h1>My sketchbook</h1>
   <p>From high school to now.</p>
   <button id="openBtn">Tap to open</button>
@@ -171,7 +171,7 @@ addEventListener("scroll",drift,{passive:true});
 document.querySelector("main").addEventListener("animationstart",drift);
 chapters.forEach((c,ci)=>{
   const s=document.createElement("section");s.className="screen";
-  s.innerHTML=`<h2>${c.title}</h2><div class="frame">${c.photos.map((p,i)=>`<div class="slide"><span>Photo ${i+1}</span><img src="${p[0]}" alt="" onerror="this.remove()"></div>`).join("")}</div><p class="cap"></p>`;
+  s.innerHTML=`<h2>${c.title}</h2><div class="frame">${c.photos.map((p,i)=>`<div class="slide"><span>Photo ${i+1}</span><img loading="lazy" decoding="async" src="${p[0]}" alt="" onerror="this.remove()"></div>`).join("")}</div><p class="cap"></p>`;
   root.appendChild(s);
   s.style.background=`linear-gradient(var(--ink),${tints[ci]} 50%,var(--ink))`;
   const wm=document.createElement("div");wm.className="wm";wm.style.background=art(c.photos[0][0],ci*11+3);s.prepend(wm);
@@ -187,7 +187,7 @@ chapters.forEach((c,ci)=>{
   new IntersectionObserver(([e])=>book.classList.toggle("in",e.isIntersecting),{threshold:.2}).observe(book);
   videos[ci].forEach(src=>{
     const box=document.createElement("div");box.className="clip";box.innerHTML="<span>Your video</span>";
-    const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";
+    const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="none";v.poster=src.replace(".mp4",".jpg");
     v.onerror=()=>v.remove();v.src=src;
     v.onplay=()=>{document.querySelectorAll("video").forEach(o=>{if(o!==v)o.pause()});if(audio)audio.pause()};
     v.onpause=v.onended=()=>{if(audio&&musicWanted&&![...document.querySelectorAll("video")].some(o=>!o.paused&&!o.ended))audio.play().catch(()=>{})};
@@ -258,7 +258,7 @@ const m=document.getElementById("music");
 const cover=document.getElementById("cover"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const all=chapters.flatMap(c=>c.photos.map(p=>p[0])),N=180;
 const tiles=Array.from({length:N},(_,i)=>{
-  const el=document.createElement("span");el.className="tile";el.style.background=art(all[i%all.length],i);cover.appendChild(el);
+  const el=document.createElement("span");el.className="tile";el.style.background=art(all[i%all.length].replace("photos/","thumbs/"),i);cover.appendChild(el);
   const y=1-2*(i+.5)/N;return{el,y,r:Math.sqrt(1-y*y),a:i*2.39996}
 });
 // Initials A, O, M drawn as strokes, then filled with evenly spaced photos
